@@ -1,5 +1,6 @@
 import type { Activity } from '../types';
 import { useLocale } from '../hooks/useLocale';
+import getSiteMetadata from '../hooks/useSiteMetadata';
 
 type Page = 'home' | 'tracks';
 
@@ -13,6 +14,9 @@ interface HeaderProps {
 
 export function Header({ dark, toggleTheme, page, onNavigate }: HeaderProps) {
   const { locale, setLocale, t } = useLocale();
+  const { siteTitle, navLinks } = getSiteMetadata();
+  // In-app links such as /summary only exist in the classic theme
+  const externalLinks = navLinks.filter((link) => link.url.startsWith('http'));
 
   const navItems: { label: string; page: Page }[] = [
     { label: t('home'), page: 'home' },
@@ -21,16 +25,16 @@ export function Header({ dark, toggleTheme, page, onNavigate }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-bg)]/70 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between px-6 py-4">
+      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-y-2 px-6 py-4">
         {/* Logo */}
         <div className="flex items-center gap-2">
           <span className="text-xl font-bold text-[var(--color-text)]">
-            RUNNING<span className="text-[var(--color-run)]">.</span>PAGE
+            {siteTitle}
           </span>
         </div>
 
         {/* Right nav */}
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-3 sm:gap-6">
           {navItems.map((item) => (
             <button
               type="button"
@@ -44,6 +48,15 @@ export function Header({ dark, toggleTheme, page, onNavigate }: HeaderProps) {
             >
               {item.label}
             </button>
+          ))}
+          {externalLinks.map((link) => (
+            <a
+              key={link.url}
+              href={link.url}
+              className="text-sm text-[var(--color-muted)] transition-colors hover:text-[var(--color-text)]"
+            >
+              {link.name}
+            </a>
           ))}
           <button
             onClick={toggleTheme}
@@ -87,7 +100,7 @@ export function Header({ dark, toggleTheme, page, onNavigate }: HeaderProps) {
             {locale === 'zh' ? 'EN' : '中'}
           </button>
           <a
-            href="https://github.com/yihong0618/running_page"
+            href="https://github.com/madcodelife/running_page"
             target="_blank"
             rel="noopener noreferrer"
             className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-muted)] transition-colors hover:bg-[var(--color-card)] hover:text-[var(--color-text)]"
