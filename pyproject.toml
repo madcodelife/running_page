@@ -60,3 +60,8 @@ packages = ["run_page"]
 dev = [
     "pytest>=9.0.3",
 ]
+
+[tool.ruff.lint]
+# Ruff's defaults before 0.17, which enables many more: CI installs the latest
+# Ruff, so the rules are set here.
+select = ["E4", "E7", "E9", "F"]
